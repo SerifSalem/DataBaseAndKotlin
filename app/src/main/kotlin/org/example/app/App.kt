@@ -39,12 +39,8 @@ fun insertSong(
 }
 
 // PHASE 6A: RETRIEVE operation (SELECT ALL) as a reusable function
-// This function defines HOW to read and display all rows from the Wadsongs table.
-// Important: This function MUST be CALLED from inside a transaction.
 fun printAllSongs() {
     val results = Wadsongs.selectAll()
-
-    // Each iteration returns one ResultRow representing one row in the database.
     results.forEach { row ->
         println(
             "ID: ${row[Wadsongs.id]}, " +
@@ -66,7 +62,6 @@ fun main() {
     transaction {
         SchemaUtils.create(Wadsongs)
         // PHASE 6B: RETRIEVE (SELECT ALL)
-        // This step verifies that INSERT worked by showing all rows currently in the table.
         println("All songs:")
         printAllSongs()
     }
