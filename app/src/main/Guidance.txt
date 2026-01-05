@@ -213,3 +213,64 @@ transaction {
 }
 
 -----------------------------
+Phase 8 — UPDATE (Modify existing records)
+Phase 8A — Define the UPDATE operation (helper function)
+
+Place this function alongside your other CRUD helper functions:
+
+import org.jetbrains.exposed.v1.jdbc.update
+import org.jetbrains.exposed.v1.core.eq
+
+// PHASE 8A: UPDATE operation
+// This function defines HOW existing records are modified in the database.
+// It corrects a misspelt artist name using a WHERE condition.
+// update(...) returns the number of rows affected by the UPDATE statement.
+// Important: This function MUST be CALLED from inside a transaction.
+fun fixArtistSpelling(): Int {
+    return Wadsongs.update({ Wadsongs.artist eq "The Beetles" }) { stmt ->
+        stmt[Wadsongs.artist] = "The Beatles"
+    }
+}
+
+Phase 8B — Execute the UPDATE inside a transaction (practice block)
+
+Inside main(), after Phase 7:
+
+transaction {
+    // PHASE 8B: UPDATE (Modify existing records)
+    // This step demonstrates how to change existing data in the database
+    // and how to check how many rows were affected.
+    val nUpdated = fixArtistSpelling()
+    println("Updated rows: $nUpdated")
+}
+
+---------------------
+Phase 9 — DELETE (Remove existing records)
+Phase 9A — Define the DELETE operation (helper function)
+
+Place this function alongside your other CRUD helper functions:
+
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.core.eq
+
+// PHASE 9A: DELETE operation
+// This function defines HOW a record is removed from the database.
+// The WHERE condition ensures that only a specific row is deleted.
+// deleteWhere(...) returns the number of rows removed.
+// Important: This function MUST be CALLED from inside a transaction.
+fun deleteSongById(id: Int): Int {
+    return Wadsongs.deleteWhere { Wadsongs.id eq id }
+}
+
+Phase 9B — Execute the DELETE inside a transaction (practice block)
+
+Inside main(), after Phase 8:
+
+transaction {
+    // PHASE 9B: DELETE (Remove existing records)
+    // This step demonstrates how to delete a row using its primary key.
+    val nDeleted = deleteSongById(2)   // example: delete the song with ID = 2
+    println("Deleted rows: $nDeleted")
+}
+
+_________________
