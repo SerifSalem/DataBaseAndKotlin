@@ -21,3 +21,26 @@ repositories {
 Note: Resync Gradle after each change.
 
 -------------------------------------------------------------------------------------------------------------
+Phase 2 — Connect to the SQLite database
+Goal: Establish a JDBC connection using Exposed (as shown in “Connecting to a database with Exposed”).
+Practice actions:
+1.	Create a package: org.example.app (this is optional step)
+2.	Create App.kt in app/src/main/kotlin/org.example.app/.
+3.	Implement Database.connect() using the SQLite JDBC URL and driver.
+
+package org.example.app
+import org.jetbrains.exposed.v1.jdbc.Database
+fun main() {
+    // PHASE 2: Database connection (JDBC via Exposed)
+    // - url: JDBC connection string (SQLite database file name)
+    // - driver: the SQLite JDBC driver class (Xerial driver)
+    Database.connect(
+        url = "jdbc:sqlite:wadsongs.db",
+        driver = "org.sqlite.JDBC"
+    )
+
+    // At this stage we are only confirming connectivity.
+    println("Connected to SQLite via Exposed.")
+}
+
+------------------------------------------------------------------------------------------------------------
