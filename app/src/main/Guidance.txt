@@ -1,6 +1,6 @@
 Phase 1 — Project setup and dependency verification
 Goal: Confirm your Gradle Exposed + SQLite setup is correct (as shown in the setup screenshots and notes).
-Practice actions:
+
 1.	In gradle.properties – Check/Add
 exposedVersion=1.0.0-rc-3 is i
 
@@ -23,7 +23,7 @@ Note: Resync Gradle after each change.
 -------------------------------------------------------------------------------------------------------------
 Phase 2 — Connect to the SQLite database
 Goal: Establish a JDBC connection using Exposed (as shown in “Connecting to a database with Exposed”).
-Practice actions:
+
 1.	Create a package: org.example.app (this is optional step)
 2.	Create App.kt in app/src/main/kotlin/org.example.app/.
 3.	Implement Database.connect() using the SQLite JDBC URL and driver.
@@ -44,3 +44,52 @@ fun main() {
 }
 
 ------------------------------------------------------------------------------------------------------------
+Phase 3 — Define the database table as a singleton object : Table
+Goal: Create the Exposed table mapping (the “Working with tables” section).
+
+1.	Add a Table object (Wadsongs) with columns and a primary key.
+2.	Ensure you understand why it is an object (singleton) rather than a class.
+
+import org.jetbrains.exposed.v1.core.Table
+// PHASE 3: Table definition (schema mapping)
+// - Exposed represents a database table using a singleton object inheriting from Table.
+// - Singleton is appropriate because we need exactly one representation of this table.
+object Wadsongs : Table("wadsongs") {
+
+    // Column definitions (typed, mapped to SQL columns)
+    val id = integer("id").autoIncrement()
+    val title = text("title")
+    val artist = text("artist")
+    val year = integer("year")
+    val downloads = integer("downloads")
+    val price = float("price")
+    val quantity = integer("quantity")
+
+    // Primary key definition
+    override val primaryKey = PrimaryKey(id)
+}
+________________________________________
+Phase 4 — Create the table with SchemaUtils.create inside a transaction
+Goal: Ensure the database contains the required table(s), and reinforce that all DB actions occur inside transaction.
+
+1.	Wrap schema creation inside transaction {}.
+2.	Run once and confirm the .db file appears in your project folder.
+
+import org.jetbrains.exposed.v1.jdbc.SchemaUtils
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+
+fun main() {
+    // PHASE 2: Connect (required before running transactions)
+    Database.connect("jdbc:sqlite:wadsongs.db", "org.sqlite.JDBC")
+
+    // PHASE 4: Schema creation
+    // - All Exposed database operations must execute inside a transaction.
+    // - SchemaUtils.create(...) creates the table if it does not exist.
+    transaction {
+        SchemaUtils.create(Wadsongs)
+    }
+
+    println("Table ensured: wadsongs")
+}
+
+-----------------------------
