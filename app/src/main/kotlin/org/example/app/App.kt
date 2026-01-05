@@ -53,15 +53,9 @@ fun printAllSongs() {
 }
 
 // PHASE 7A: RETRIEVE operation (SELECT with WHERE)
-// This function defines HOW to retrieve songs filtered by a specific artist.
-// The WHERE condition uses the eq() function to translate to SQL:
-// WHERE artist = chosenArtist
-// Important: This function MUST be CALLED from inside a transaction.
 fun printSongsByArtist(chosenArtist: String) {
     val results = Wadsongs.selectAll()
         .where { Wadsongs.artist eq chosenArtist }
-
-    // Each ResultRow represents one matching database row.
     results.forEach { row ->
         println(
             "Title: ${row[Wadsongs.title]}, " +
@@ -83,7 +77,6 @@ fun main() {
         SchemaUtils.create(Wadsongs)
 
         // PHASE 7B: RETRIEVE (SELECT with WHERE)
-        // This step demonstrates filtering rows using a WHERE clause.
         println("Songs by Electronic:")
         printSongsByArtist("Electronic")
     }
