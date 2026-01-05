@@ -66,10 +66,6 @@ fun printSongsByArtist(chosenArtist: String) {
 
 
 // PHASE 8A: UPDATE operation
-// This function defines HOW existing records are modified in the database.
-// It corrects a misspelt artist name using a WHERE condition.
-// update(...) returns the number of rows affected by the UPDATE statement.
-// Important: This function MUST be CALLED from inside a transaction.
 fun fixArtistSpelling(): Int {
     return Wadsongs.update({ Wadsongs.artist eq "The Beetles" }) { stmt ->
         stmt[Wadsongs.artist] = "The Beatles"
@@ -89,8 +85,6 @@ fun main() {
         SchemaUtils.create(Wadsongs)
 
         // PHASE 8B: UPDATE (Modify existing records)
-        // This step demonstrates how to change existing data in the database
-        // and how to check how many rows were affected.
         val nUpdated = fixArtistSpelling()
         println("Updated rows: $nUpdated")
     }
