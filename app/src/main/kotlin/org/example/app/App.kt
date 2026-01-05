@@ -8,6 +8,7 @@ import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.update
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
 
 // PHASE 3: Table definition (schema mapping)
 object Wadsongs : Table("wadsongs") {
@@ -72,6 +73,15 @@ fun fixArtistSpelling(): Int {
     }
 }
 
+// PHASE 9A: DELETE operation
+// This function defines HOW a record is removed from the database.
+// The WHERE condition ensures that only a specific row is deleted.
+// deleteWhere(...) returns the number of rows removed.
+// Important: This function MUST be CALLED from inside a transaction.
+fun deleteSongById(id: Int): Int {
+    return Wadsongs.deleteWhere { Wadsongs.id eq id }
+}
+
 
 fun main() {
     // PHASE 2: Database connection (JDBC via Exposed)
@@ -84,9 +94,10 @@ fun main() {
     transaction {
         SchemaUtils.create(Wadsongs)
 
-        // PHASE 8B: UPDATE (Modify existing records)
-        val nUpdated = fixArtistSpelling()
-        println("Updated rows: $nUpdated")
+        // PHASE 9B: DELETE (Remove existing records)
+        // This step demonstrates how to delete a row using its primary key.
+        val nDeleted = deleteSongById(2)   // example: delete the song with ID = 2
+        println("Deleted rows: $nDeleted")
     }
 
 }
