@@ -19,8 +19,6 @@ object Wadsongs : Table("wadsongs") {
 }
 
 // PHASE 5A: CREATE operation (INSERT) as a reusable function
-// This function defines HOW a Song is inserted into the Wadsongs table.
-// Important: This function MUST be CALLED from inside a transaction.
 fun insertSong(
     title: String,
     artist: String,
@@ -29,9 +27,6 @@ fun insertSong(
     price: Float,
     quantity: Int
 ): Int {
-    // Exposed INSERT: maps Kotlin assignments to SQL INSERT columns.
-    // insert() returns an InsertStatement; indexing with [Wadsongs.id]
-    // retrieves the auto-generated primary key value.
     return Wadsongs.insert {
         it[Wadsongs.title] = title
         it[Wadsongs.artist] = artist
