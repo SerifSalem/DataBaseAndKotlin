@@ -213,3 +213,103 @@ transaction {
 }
 
 -----------------------------
+Phase 8 — UPDATE (Modify existing records)
+Phase 8A — Define the UPDATE operation (helper function)
+
+Place this function alongside your other CRUD helper functions:
+
+import org.jetbrains.exposed.v1.jdbc.update
+import org.jetbrains.exposed.v1.core.eq
+
+// PHASE 8A: UPDATE operation
+// This function defines HOW existing records are modified in the database.
+// It corrects a misspelt artist name using a WHERE condition.
+// update(...) returns the number of rows affected by the UPDATE statement.
+// Important: This function MUST be CALLED from inside a transaction.
+fun fixArtistSpelling(): Int {
+    return Wadsongs.update({ Wadsongs.artist eq "The Beetles" }) { stmt ->
+        stmt[Wadsongs.artist] = "The Beatles"
+    }
+}
+
+Phase 8B — Execute the UPDATE inside a transaction (practice block)
+
+Inside main(), after Phase 7:
+
+transaction {
+    // PHASE 8B: UPDATE (Modify existing records)
+    // This step demonstrates how to change existing data in the database
+    // and how to check how many rows were affected.
+    val nUpdated = fixArtistSpelling()
+    println("Updated rows: $nUpdated")
+}
+
+---------------------
+Phase 9 — DELETE (Remove existing records)
+Phase 9A — Define the DELETE operation (helper function)
+
+Place this function alongside your other CRUD helper functions:
+
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.core.eq
+
+// PHASE 9A: DELETE operation
+// This function defines HOW a record is removed from the database.
+// The WHERE condition ensures that only a specific row is deleted.
+// deleteWhere(...) returns the number of rows removed.
+// Important: This function MUST be CALLED from inside a transaction.
+fun deleteSongById(id: Int): Int {
+    return Wadsongs.deleteWhere { Wadsongs.id eq id }
+}
+
+Phase 9B — Execute the DELETE inside a transaction (practice block)
+
+Inside main(), after Phase 8:
+
+transaction {
+    // PHASE 9B: DELETE (Remove existing records)
+    // This step demonstrates how to delete a row using its primary key.
+    val nDeleted = deleteSongById(2)   // example: delete the song with ID = 2
+    println("Deleted rows: $nDeleted")
+}
+
+_________________
+Phase 10 — RETRIEVE a single record by Primary Key (SELECT by ID)
+Purpose of Phase 10
+
+To practise retrieving exactly one row using the primary key, and handling the case where the record does not exist, using singleOrNull().
+
+Phase 10A — Define the SELECT-by-ID operation (helper function)
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.jdbc.selectAll
+
+// PHASE 10A: RETRIEVE a single row by primary key (SELECT by ID)
+// This function demonstrates how to retrieve exactly one record.
+// singleOrNull() returns:
+// - a ResultRow if one row is found
+// - null if no matching row exists
+// Important: This function MUST be CALLED from inside a transaction.
+fun printSongById(id: Int) {
+
+    val row = Wadsongs
+        .selectAll()
+        .where { Wadsongs.id eq id }
+        .singleOrNull()
+
+    // Verification step: handle the case where no record matches the given ID
+    if (row == null) {
+        println("No song found with ID $id")
+    } else {
+        println("Found: ${row[Wadsongs.title]} by ${row[Wadsongs.artist]}")
+    }
+}
+
+Phase 10B — Execute SELECT-by-ID inside a transaction (practice block)
+transaction {
+    // PHASE 10B: Execute SELECT by ID
+    // Try an ID that may not exist to confirm the 'not found' path.
+    printSongById(100)
+
+    // Optionally, use an ID returned from Phase 5 insert to confirm the 'found' path.
+    // printSongById(id1)
+}
