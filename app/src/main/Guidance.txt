@@ -176,3 +176,40 @@ transaction {
 }
 
 ------------------------------------
+Phase 7 — RETRIEVE (SELECT with WHERE)
+Phase 7A — Define the SELECT-with-WHERE operation (helper function)
+
+Place this function alongside your other helper functions (Phase 5 and Phase 6):
+
+import org.jetbrains.exposed.v1.core.eq
+
+// PHASE 7A: RETRIEVE operation (SELECT with WHERE)
+// This function defines HOW to retrieve songs filtered by a specific artist.
+// The WHERE condition uses the eq() function to translate to SQL:
+// WHERE artist = chosenArtist
+// Important: This function MUST be CALLED from inside a transaction.
+fun printSongsByArtist(chosenArtist: String) {
+    val results = Wadsongs.selectAll()
+        .where { Wadsongs.artist eq chosenArtist }
+
+    // Each ResultRow represents one matching database row.
+    results.forEach { row ->
+        println(
+            "Title: ${row[Wadsongs.title]}, " +
+            "Artist: ${row[Wadsongs.artist]}"
+        )
+    }
+}
+
+Phase 7B — Execute the SELECT-with-WHERE inside a transaction (practice block)
+
+Inside main(), after Phase 6:
+
+transaction {
+    // PHASE 7B: RETRIEVE (SELECT with WHERE)
+    // This step demonstrates filtering rows using a WHERE clause.
+    println("Songs by Electronic:")
+    printSongsByArtist("Electronic")
+}
+
+-----------------------------

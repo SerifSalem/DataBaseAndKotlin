@@ -6,6 +6,8 @@ import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.core.eq
+
 
 // PHASE 3: Table definition (schema mapping)
 object Wadsongs : Table("wadsongs") {
@@ -50,6 +52,24 @@ fun printAllSongs() {
     }
 }
 
+// PHASE 7A: RETRIEVE operation (SELECT with WHERE)
+// This function defines HOW to retrieve songs filtered by a specific artist.
+// The WHERE condition uses the eq() function to translate to SQL:
+// WHERE artist = chosenArtist
+// Important: This function MUST be CALLED from inside a transaction.
+fun printSongsByArtist(chosenArtist: String) {
+    val results = Wadsongs.selectAll()
+        .where { Wadsongs.artist eq chosenArtist }
+
+    // Each ResultRow represents one matching database row.
+    results.forEach { row ->
+        println(
+            "Title: ${row[Wadsongs.title]}, " +
+                    "Artist: ${row[Wadsongs.artist]}"
+        )
+    }
+}
+
 
 fun main() {
     // PHASE 2: Database connection (JDBC via Exposed)
@@ -61,9 +81,11 @@ fun main() {
     // PHASE 4: Schema creation
     transaction {
         SchemaUtils.create(Wadsongs)
-        // PHASE 6B: RETRIEVE (SELECT ALL)
-        println("All songs:")
-        printAllSongs()
+
+        // PHASE 7B: RETRIEVE (SELECT with WHERE)
+        // This step demonstrates filtering rows using a WHERE clause.
+        println("Songs by Electronic:")
+        printSongsByArtist("Electronic")
     }
 
 }
