@@ -1,0 +1,23 @@
+Phase 1 — Project setup and dependency verification
+Goal: Confirm your Gradle Exposed + SQLite setup is correct (as shown in the setup screenshots and notes).
+Practice actions:
+1.	In gradle.properties – Check/Add
+exposedVersion=1.0.0-rc-3 is i
+
+2.	In app/build.gradle.kts – replace dependencies section to include:
+val exposedVersion: String by project
+dependencies {
+    implementation("org.xerial:sqlite-jdbc:3.51.0.0")
+
+    implementation("org.jetbrains.exposed:exposed-core:$exposedVersion")
+    implementation("org.jetbrains.exposed:exposed-jdbc:$exposedVersion")
+}
+
+3.	In the same app/build.gradle.kts – add / replace.
+repositories {
+    mavenCentral()
+}
+
+Note: Resync Gradle after each change.
+
+-------------------------------------------------------------------------------------------------------------
