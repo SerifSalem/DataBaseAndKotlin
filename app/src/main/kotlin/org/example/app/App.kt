@@ -82,6 +82,27 @@ fun deleteSongById(id: Int): Int {
     return Wadsongs.deleteWhere { Wadsongs.id eq id }
 }
 
+// PHASE 10A: RETRIEVE a single row by primary key (SELECT by ID)
+// This function demonstrates how to retrieve exactly one record.
+// singleOrNull() returns:
+// - a ResultRow if one row is found
+// - null if no matching row exists
+// Important: This function MUST be CALLED from inside a transaction.
+fun printSongById(id: Int) {
+
+    val row = Wadsongs
+        .selectAll()
+        .where { Wadsongs.id eq id }
+        .singleOrNull()
+
+    // Verification step: handle the case where no record matches the given ID
+    if (row == null) {
+        println("No song found with ID $id")
+    } else {
+        println("Found: ${row[Wadsongs.title]} by ${row[Wadsongs.artist]}")
+    }
+}
+
 
 fun main() {
     // PHASE 2: Database connection (JDBC via Exposed)
@@ -94,10 +115,15 @@ fun main() {
     transaction {
         SchemaUtils.create(Wadsongs)
 
-        // PHASE 9B: DELETE (Remove existing records)
-        // This step demonstrates how to delete a row using its primary key.
-        val nDeleted = deleteSongById(2)   // example: delete the song with ID = 2
-        println("Deleted rows: $nDeleted")
+        transaction {
+            // PHASE 10B: Execute SELECT by ID
+            // Try an ID that may not exist to confirm the 'not found' path.
+            printSongById(1)
+
+            // Optionally, use an ID returned from Phase 5 insert to confirm the 'found' path.
+            // printSongById(id1)
+        }
+
     }
 
 }
