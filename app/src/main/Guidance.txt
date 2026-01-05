@@ -141,3 +141,38 @@ transaction {
 }
 
 -------------------------
+Phase 6 — RETRIEVE (SELECT ALL) using your function style
+Phase 6A — Define the SELECT operation (helper function)
+
+Place this function below your table/object and helper insert function:
+
+import org.jetbrains.exposed.v1.jdbc.selectAll
+
+// PHASE 6A: RETRIEVE operation (SELECT ALL) as a reusable function
+// This function defines HOW to read and display all rows from the Wadsongs table.
+// Important: This function MUST be CALLED from inside a transaction.
+fun printAllSongs() {
+    val results = Wadsongs.selectAll()
+
+    // Each iteration returns one ResultRow representing one row in the database.
+    results.forEach { row ->
+        println(
+            "ID: ${row[Wadsongs.id]}, " +
+            "Title: ${row[Wadsongs.title]}, " +
+            "Artist: ${row[Wadsongs.artist]}"
+        )
+    }
+}
+
+Phase 6B — Execute the SELECT inside a transaction (practice block)
+
+Inside main(), after inserting records (Phase 5), call it like this:
+
+transaction {
+    // PHASE 6B: RETRIEVE (SELECT ALL)
+    // This step verifies that INSERT worked by showing all rows currently in the table.
+    println("All songs:")
+    printAllSongs()
+}
+
+------------------------------------
