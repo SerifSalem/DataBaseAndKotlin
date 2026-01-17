@@ -22,7 +22,9 @@ object Wadsongs : Table("wadsongs") {
     override val primaryKey = PrimaryKey(id)
 }
 
-// PHASE 5A: CREATE operation (INSERT) as a reusable function
+// ---------- CRUD FUNCTIONS (must be called from inside a transaction) ----------
+
+// CREATE
 fun insertSong(
     title: String,
     artist: String,
@@ -41,68 +43,109 @@ fun insertSong(
     }[Wadsongs.id]
 }
 
-// PHASE 6A: RETRIEVE operation (SELECT ALL) as a reusable function
+// READ: select all
 fun printAllSongs() {
     val results = Wadsongs.selectAll()
+    if (results.empty()) {
+        println("No songs found.")
+        return
+    }
+
     results.forEach { row ->
         println(
             "ID: ${row[Wadsongs.id]}, " +
                     "Title: ${row[Wadsongs.title]}, " +
-                    "Artist: ${row[Wadsongs.artist]}"
+                    "Artist: ${row[Wadsongs.artist]}, " +
+                    "Year: ${row[Wadsongs.year]}, " +
+                    "Downloads: ${row[Wadsongs.downloads]}, " +
+                    "Price: ${row[Wadsongs.price]}, " +
+                    "Qty: ${row[Wadsongs.quantity]}"
         )
     }
 }
 
-// PHASE 7A: RETRIEVE operation (SELECT with WHERE)
+// READ: select by artist
 fun printSongsByArtist(chosenArtist: String) {
     val results = Wadsongs.selectAll()
         .where { Wadsongs.artist eq chosenArtist }
+
+    if (results.empty()) {
+        println("No songs found for artist: $chosenArtist")
+        return
+    }
+
     results.forEach { row ->
+        println("ID: ${row[Wadsongs.id]} | ${row[Wadsongs.title]} by ${row[Wadsongs.artist]}")
+    }
+}
+
+// READ: select by ID
+fun printSongById(id: Int) {
+    val row = Wadsongs
+        .selectAll()
+        .where { Wadsongs.id eq id }
+        .singleOrNull()
+
+    if (row == null) {
+        println("No song found with ID $id")
+    } else {
         println(
-            "Title: ${row[Wadsongs.title]}, " +
-                    "Artist: ${row[Wadsongs.artist]}"
+            "Found: ID ${row[Wadsongs.id]} | ${row[Wadsongs.title]} by ${row[Wadsongs.artist]} " +
+                    "(Year ${row[Wadsongs.year]}, Downloads ${row[Wadsongs.downloads]}, " +
+                    "Price ${row[Wadsongs.price]}, Qty ${row[Wadsongs.quantity]})"
         )
     }
 }
 
-
-// PHASE 8A: UPDATE operation
+// UPDATE: example "fix artist spelling"
 fun fixArtistSpelling(): Int {
     return Wadsongs.update({ Wadsongs.artist eq "The Beetles" }) { stmt ->
         stmt[Wadsongs.artist] = "The Beatles"
     }
 }
 
-// PHASE 9A: DELETE operation
-// This function defines HOW a record is removed from the database.
-// The WHERE condition ensures that only a specific row is deleted.
-// deleteWhere(...) returns the number of rows removed.
-// Important: This function MUST be CALLED from inside a transaction.
+// DELETE: delete by ID
 fun deleteSongById(id: Int): Int {
     return Wadsongs.deleteWhere { Wadsongs.id eq id }
 }
 
-// PHASE 10A: RETRIEVE a single row by primary key (SELECT by ID)
-// This function demonstrates how to retrieve exactly one record.
-// singleOrNull() returns:
-// - a ResultRow if one row is found
-// - null if no matching row exists
-// Important: This function MUST be CALLED from inside a transaction.
-fun printSongById(id: Int) {
+// ---------- CONSOLE MENU (OPTIONS DISPLAY) ----------
 
-    val row = Wadsongs
-        .selectAll()
-        .where { Wadsongs.id eq id }
-        .singleOrNull()
+fun displayMenu() {
+    println()
+    println("==== Wadsongs Database Menu ====")
+    println("1) Create (Insert new song)")
+    println("2) Read (Display all songs)")
+    println("3) Read (Find songs by artist)")
+    println("4) Read (Find song by ID)")
+    println("5) Update (Fix artist spelling: 'The Beetles' -> 'The Beatles')")
+    println("6) Delete (Delete song by ID)")
+    println("0) Quit")
+    print("Choose an option: ")
+}
 
-    // Verification step: handle the case where no record matches the given ID
-    if (row == null) {
-        println("No song found with ID $id")
-    } else {
-        println("Found: ${row[Wadsongs.title]} by ${row[Wadsongs.artist]}")
+// Simple safe input helpers (avoid crashing on invalid numeric input)
+fun readInt(prompt: String): Int {
+    while (true) {
+        print(prompt)
+        val value = readln().trim()
+        val parsed = value.toIntOrNull()
+        if (parsed != null) return parsed
+        println("Invalid number. Please enter a valid integer.")
     }
 }
 
+fun readFloat(prompt: String): Float {
+    while (true) {
+        print(prompt)
+        val value = readln().trim()
+        val parsed = value.toFloatOrNull()
+        if (parsed != null) return parsed
+        println("Invalid number. Please enter a valid decimal number.")
+    }
+}
+
+// ---------- MAIN (LOOP + ROUTING TO CRUD) ----------
 
 fun main() {
     // PHASE 2: Database connection (JDBC via Exposed)
@@ -114,16 +157,66 @@ fun main() {
     // PHASE 4: Schema creation
     transaction {
         SchemaUtils.create(Wadsongs)
-
-        transaction {
-            // PHASE 10B: Execute SELECT by ID
-            // Try an ID that may not exist to confirm the 'not found' path.
-            printSongById(1)
-
-            // Optionally, use an ID returned from Phase 5 insert to confirm the 'found' path.
-            // printSongById(id1)
-        }
-
     }
 
+    var running = true
+    while (running) {
+        displayMenu()
+        when (readln().trim()) {
+            "1" -> {
+                val title = run { print("Title: "); readln().trim() }
+                val artist = run { print("Artist: "); readln().trim() }
+                val year = readInt("Year: ")
+                val downloads = readInt("Downloads: ")
+                val price = readFloat("Price: ")
+                val quantity = readInt("Quantity: ")
+
+                transaction {
+                    val newId = insertSong(title, artist, year, downloads, price, quantity)
+                    println("Inserted song with ID: $newId")
+                }
+            }
+
+            "2" -> {
+                transaction { printAllSongs() }
+            }
+
+            "3" -> {
+                print("Enter artist name (exact match): ")
+                val chosenArtist = readln().trim()
+                transaction { printSongsByArtist(chosenArtist) }
+            }
+
+            "4" -> {
+                val id = readInt("Enter song ID: ")
+                transaction { printSongById(id) }
+            }
+
+            "5" -> {
+                transaction {
+                    val updated = fixArtistSpelling()
+                    println("Rows updated: $updated")
+                }
+            }
+
+            "6" -> {
+                val id = readInt("Enter song ID to delete: ")
+                transaction {
+                    val deleted = deleteSongById(id)
+                    if (deleted == 0) println("No row deleted (ID not found).")
+                    else println("Deleted rows: $deleted")
+                }
+            }
+
+            "0" -> {
+                running = false
+                println("Goodbye.")
+            }
+
+            else -> {
+                println("Invalid option. Please choose one of the listed options.")
+            }
+        }
+    }
 }
+
