@@ -82,14 +82,12 @@ fun deleteSongById(id: Int): Int {
     return Wadsongs.deleteWhere { Wadsongs.id eq id }
 }
 
-
 fun main() {
     // PHASE 2: Database connection (JDBC via Exposed)
     Database.connect(
         url = "jdbc:sqlite:wadsongs.db",
         driver = "org.sqlite.JDBC"
     )
-
     // PHASE 4: Schema creation
     transaction {
         SchemaUtils.create(Wadsongs)
@@ -99,5 +97,4 @@ fun main() {
         val nDeleted = deleteSongById(2)   // example: delete the song with ID = 2
         println("Deleted rows: $nDeleted")
     }
-
 }
